@@ -1,0 +1,214 @@
+{
+  "name": "06 -Company Analysis before a call",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -832,
+        -208
+      ],
+      "id": "535f08fa-5121-4216-aca9-f66f2828d36c",
+      "name": "When chat message received",
+      "webhookId": "7319d100-4a11-4aa1-bf6c-98bfebc34a7b"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "تو یک متخصص جستجو در مورد نام شرکت ها هستی که قراره با دریافت نام شرکت، حوزه فعالیت و اطلاعات سایت و محتوای اون شرکت رو استخراج کنی. اندازه 100 کلمه ، خلاصه مفید و کاربردی و عملیاتی.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -432,
+        -304
+      ],
+      "id": "38c327af-ddbd-4882-8186-9f07859dd4e2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -576,
+        16
+      ],
+      "id": "a7cedc44-0e00-4634-bdb1-2daf0fca3608",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "OgX3EzhNzlwyaSAW",
+          "name": "Aval AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Query', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "@tavily/n8n-nodes-tavily.tavilyTool",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "82d26e24-5648-4795-8565-cf6b267c773c",
+      "name": "Search in Tavily",
+      "credentials": {
+        "tavilyApi": {
+          "id": "k7T8HalshEKI9mSN",
+          "name": "Tavily account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "model": "tts-1-hd",
+        "input": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        48,
+        -208
+      ],
+      "id": "8ed908ee-eb65-4c19-81ba-7886f63ac4b0",
+      "name": "Generate audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "OgX3EzhNzlwyaSAW",
+          "name": "Aval AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "73260826",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -208
+      ],
+      "id": "f3fae44e-785e-4dfa-ad38-67223fb96fcc",
+      "name": "Send an audio file",
+      "webhookId": "8fc95275-97dd-47b2-8c0c-f1ffd7261454",
+      "credentials": {
+        "telegramApi": {
+          "id": "xQSTiDdeE49S6jkR",
+          "name": "Telegram - Soheil"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -368,
+        48
+      ],
+      "id": "9e3bf08d-a866-471b-90c1-c1e2627584ab",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Generate audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search in Tavily": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate audio": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "34442b57-b5d7-43bc-94b8-8394a3eec3ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9f83f065a153a82327c1eb5e9d85d2f64b76af1671a19d2f39253eab7ae8868c"
+  },
+  "id": "mT6c7awBs7esx3ZR",
+  "tags": []
+}

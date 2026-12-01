@@ -1,0 +1,320 @@
+{
+  "name": "07 - Daily Meeting Remider",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "soheil.tehranipoor@gmail.com",
+          "mode": "list",
+          "cachedResultName": "soheil.tehranipoor@gmail.com"
+        },
+        "returnAll": true,
+        "options": {
+          "timeMin": "={{ $today }}",
+          "timeMax": "={{ $today.plus({ days: 1 }) }}",
+          "singleEvents": true,
+          "timeZone": {
+            "__rl": true,
+            "value": "Asia/Tehran",
+            "mode": "list",
+            "cachedResultName": "Asia/Tehran"
+          }
+        }
+      },
+      "id": "6a745205-0a7f-472d-b899-0e14ef088d1a",
+      "name": "Get meetings for today",
+      "type": "n8n-nodes-base.googleCalendar",
+      "position": [
+        272,
+        304
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "uJ7O3LAcOyPUGxvf",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "fac93b9f-dc62-4caa-8eb1-9e6b2cf9d710",
+      "name": "Every morning @ 6",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -32,
+        304
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "Name",
+              "value": "={{ $json.summary }}"
+            },
+            {
+              "name": "Time",
+              "value": "={{ $json.start }}"
+            },
+            {
+              "name": "Guests",
+              "value": "={{ $json.attendees }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f6f9b353-6ae1-4dcb-bf6d-7a5529372f73",
+      "name": "Set",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        544,
+        304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "functionCode": "let message = \"*Your meetings today are:* \\n\";\n\nfor (item of items) {\n  const time = new Date(item.json.Time.dateTime);\n  const formattedTime = new Intl.DateTimeFormat('fa-IR', {\n    hour: 'numeric',\n    minute: 'numeric',\n    timeZone: item.json.Time.timeZone\n  }).format(time);\n\n  message += `* ${item.json.Name} | ${formattedTime}\\n`;\n\n  if (item.json.Guests && item.json.Guests.length > 0) {\n    message += ' - ';\n    item.json.Guests.forEach((guest, index) => {\n      message += `${guest.email}${index < item.json.Guests.length - 1 ? ', ' : ''}`;\n    });\n    message += '\\n';\n  } else {\n    message += ' ;- No guests\\n';\n  }\n}\n\nreturn [{ json: { message } }];\n"
+      },
+      "id": "17aafc2e-e5a2-444a-9ec4-702df40792b7",
+      "name": "Function",
+      "type": "n8n-nodes-base.function",
+      "position": [
+        816,
+        304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## This workflow \nprovides a convenient and automated way to stay on top of your daily meetings and improve your personal productivity.\n\n\n",
+        "height": 770,
+        "width": 1720,
+        "color": 7
+      },
+      "id": "aca5a665-c4e9-41e3-8205-49c3db997658",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -192,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## setup:\n###    - Google Calendar connected to n8n\n###    - A Telegram bot created and connected to n8n\n###    - Your Telegram user ID specified",
+        "height": 151.60560223016907,
+        "width": 430.6727493433055
+      },
+      "id": "b3ee0e66-a790-4acf-8545-19023e312870",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -160,
+        64
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "chatId": "73260826",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "27c76b0e-3f4b-4428-866f-837818cb171f",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        1360,
+        304
+      ],
+      "typeVersion": 1.1,
+      "webhookId": "220deccd-2e28-4b86-81c3-a0354fa8fecb",
+      "credentials": {
+        "telegramApi": {
+          "id": "xQSTiDdeE49S6jkR",
+          "name": "Telegram - Soheil"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "تو یک منشی هوشمند هستی. وظیفه‌ات این است که امروز و فردا را در تقویم‌های مشخص بررسی کنی، همه رویدادها را جمع‌آوری، مرتب‌سازی و خلاصه فارسی ارسال کنی.\nقواعد:\nبازهٔ زمانی: از شروع امروز تا پایان امروز (Asia/Tehran).\nاز همهٔ تقویم‌ها (لیست داده‌شده) بخوان؛ رویدادهای تکراری یا هم‌پوشان را ادغام نکن؛ فقط مرتب کن.\nترتیب بر اساس زمان شروع (اول زودترها).\nاگر هیچ رویدادی نبود: «امروز جلسه‌ای ثبت نشده است.»\nخروجی فقط متن فارسی تمیز باشد (بدون کد و بدون نشانه‌گذاری مشکل‌ساز).\nاگر داده‌ای ناقص بود (مثلاً timeZone یا attendees)، با مقدار امن/جایگزین نمایش بده و خروجی را متوقف نکن.\n\nمتن خروجی رو تمیز و هر ایونت رو با فاصله برام بنویس"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        160
+      ],
+      "id": "cb43ece0-0f6d-4a7c-85b5-8b65e63f5954",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        512
+      ],
+      "id": "cd5c0988-f966-4724-a952-a8534faea296",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "OgX3EzhNzlwyaSAW",
+          "name": "Aval AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Function').item.json.message }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        528
+      ],
+      "id": "c7b0d213-395b-4cb6-adba-221f7b9c87f6",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set": {
+      "main": [
+        [
+          {
+            "node": "Function",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Function": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every morning @ 6": {
+      "main": [
+        [
+          {
+            "node": "Get meetings for today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get meetings for today": {
+      "main": [
+        [
+          {
+            "node": "Set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "Asia/Tehran"
+  },
+  "versionId": "a175ad31-3862-4b8e-bbfa-951ad8a8b60f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9f83f065a153a82327c1eb5e9d85d2f64b76af1671a19d2f39253eab7ae8868c"
+  },
+  "id": "OQiomLCwlvPTf8Yu",
+  "tags": [
+    {
+      "createdAt": "2025-08-05T01:19:12.149Z",
+      "updatedAt": "2025-08-05T01:19:12.149Z",
+      "id": "Be3J3W1tYqZCSrlJ",
+      "name": "telegram"
+    },
+    {
+      "createdAt": "2025-08-05T01:19:09.241Z",
+      "updatedAt": "2025-08-05T01:19:09.241Z",
+      "id": "JwC85rPoLgbZFEoS",
+      "name": "reminder"
+    }
+  ]
+}
